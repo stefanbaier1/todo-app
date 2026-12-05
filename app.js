@@ -20,7 +20,7 @@ const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString
 /* ---------- Daten ---------- */
 
 function emptyData() {
-  return { version: 1, tasks: [], notes: [], categories: DEFAULT_CATEGORIES.map((name) => ({ id: name, name, updatedAt: '1970-01-01T00:00:00.000Z' })) };
+  return { version: 1, tasks: [], notes: [], events: [], categories: DEFAULT_CATEGORIES.map((name) => ({ id: name, name, updatedAt: '1970-01-01T00:00:00.000Z' })) };
 }
 
 function loadData() {
@@ -81,7 +81,7 @@ function localDayKey(iso) {
 
 /* ---------- Ansichten ---------- */
 
-const VIEW_TITLES = { home: 'Start', tasks: 'Aufgaben', history: 'Verlauf', notes: 'Notizbuch', settings: 'Einstellungen' };
+const VIEW_TITLES = { home: 'Start', calendar: 'Kalender', tasks: 'Aufgaben', history: 'Verlauf', notes: 'Notizbuch', settings: 'Einstellungen' };
 
 function showView(view) {
   ui.view = view; saveUi();
@@ -105,6 +105,8 @@ function el(tag, props = {}, ...children) {
 function render() {
   renderChips();
   if (ui.view === 'home') renderHome();
+  if (ui.view === 'home' && typeof renderHomeEvents === 'function') renderHomeEvents();
+  if (ui.view === 'calendar' && typeof renderCalendar === 'function') renderCalendar();
   if (ui.view === 'tasks') renderTasks();
   if (ui.view === 'history') renderHistory();
   if (ui.view === 'notes') renderNotes();
@@ -405,6 +407,7 @@ function mergeData(a, b) {
     version: 1,
     tasks: mergeList(a.tasks, b.tasks),
     notes: mergeList(a.notes, b.notes),
+    events: mergeList(a.events, b.events),
     categories: mergeList(a.categories, b.categories),
   };
 }

@@ -44,9 +44,42 @@
           <p id="home-focus-empty" class="empty small" hidden>Nichts Dringendes – gut gemacht!</p>
         </div>
         <div class="card">
+          <div class="card-head"><h2>Nächste Termine</h2><button type="button" class="link" data-goto="calendar">Kalender →</button></div>
+          <ul id="home-events" class="list"></ul>
+          <p id="home-events-empty" class="empty small" hidden>Keine Termine in den nächsten 14 Tagen.</p>
+        </div>
+        <div class="card">
           <div class="card-head"><h2>Letzte Notizen</h2><button type="button" class="link" data-goto="notes">Notizbuch →</button></div>
           <ul id="home-notes" class="list"></ul>
           <p id="home-notes-empty" class="empty small" hidden>Noch keine Notizen.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kalender -->
+    <section id="view-calendar" class="view">
+      <div class="cal-toolbar">
+        <button type="button" id="cal-prev" class="ghost" aria-label="Vorheriger Monat">‹</button>
+        <h2 id="cal-title"></h2>
+        <button type="button" id="cal-next" class="ghost" aria-label="Nächster Monat">›</button>
+        <span class="spacer"></span>
+        <button type="button" id="cal-today" class="ghost">Heute</button>
+        <button type="button" id="cal-new" class="primary">+ Termin</button>
+      </div>
+      <div class="cal-layout">
+        <div class="cal-grid-wrap">
+          <div class="cal-weekdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
+          <div id="cal-grid" class="cal-grid"></div>
+          <div class="cal-legend">
+            <span><i class="dot ev-termin"></i>Termin</span>
+            <span><i class="dot ev-geburtstag"></i>Geburtstag</span>
+            <span><i class="dot ev-task"></i>Aufgabe fällig</span>
+          </div>
+        </div>
+        <div class="card cal-day">
+          <div class="card-head"><h2 id="cal-day-title"></h2><button type="button" id="cal-day-add" class="link">+ Termin</button></div>
+          <ul id="cal-day-list" class="list"></ul>
+          <p id="cal-day-empty" class="empty small" hidden>Nichts eingetragen.</p>
         </div>
       </div>
     </section>
@@ -131,6 +164,7 @@
   <nav class="tabbar" aria-label="Hauptmenü">
     <div class="brand"><img src="icon.svg" alt="" width="28" height="28"><span>Meine To-dos</span></div>
     <button data-view="home" class="active" type="button"><span>⌂</span>Start</button>
+    <button data-view="calendar" type="button"><span>▦</span>Kalender</button>
     <button data-view="tasks" type="button"><span>☑</span>Aufgaben</button>
     <button data-view="history" type="button"><span>⟲</span>Verlauf</button>
     <button data-view="notes" type="button"><span>✎</span>Notizen</button>
@@ -181,6 +215,45 @@
     </form>
   </dialog>
 
+  <!-- Termin bearbeiten -->
+  <dialog id="event-dialog">
+    <form id="event-form" method="dialog" autocomplete="off">
+      <h2 id="e-heading">Termin</h2>
+      <label>Art
+        <select id="e-type">
+          <option value="termin">Termin</option>
+          <option value="geburtstag">Geburtstag</option>
+        </select>
+      </label>
+      <label><span id="e-title-label">Titel</span> <input id="e-title" type="text" required></label>
+      <div class="row two">
+        <label>Datum <input id="e-date" type="date" required></label>
+        <label>Wiederholen
+          <select id="e-repeat">
+            <option value="none">Nie</option>
+            <option value="weekly">Jede Woche</option>
+            <option value="monthly">Jeden Monat</option>
+            <option value="yearly">Jedes Jahr</option>
+          </select>
+        </label>
+      </div>
+      <label class="toggle-line"><input type="checkbox" id="e-allday"> Ganztägig</label>
+      <div class="row two" id="e-times">
+        <label>Von <input id="e-start" type="time"></label>
+        <label>Bis <input id="e-end" type="time"></label>
+      </div>
+      <label id="e-location-wrap">Ort <input id="e-location" type="text" placeholder="z. B. Praxis Dr. Meier"></label>
+      <label>Notizen <textarea id="e-notes" rows="4"></textarea></label>
+      <div class="row">
+        <button type="button" id="e-delete" class="danger">Löschen</button>
+        <span class="spacer"></span>
+        <button type="button" id="e-cancel" class="ghost">Abbrechen</button>
+        <button type="submit" class="primary">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="app.js"></script>
+  <script src="calendar.js"></script>
 </body>
 </html>
