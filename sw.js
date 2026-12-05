@@ -1,5 +1,5 @@
 // Offline-Unterstützung: App-Dateien zuerst aus dem Netz, sonst aus dem Cache.
-const CACHE = 'todo-app-v1';
+const CACHE = 'todo-app-v2';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', (e) => {
