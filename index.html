@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2f5d50">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="To-do">
+  <title>Meine To-dos</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1 id="view-title">Aufgaben</h1>
+    <button id="sync-btn" class="sync" type="button" title="Jetzt synchronisieren">
+      <span class="sync-dot" id="sync-dot"></span><span id="sync-label">Lokal</span>
+    </button>
+  </header>
+
+  <main>
+    <!-- Aufgaben -->
+    <section id="view-tasks" class="view active">
+      <form id="quick-add" class="quick-add" autocomplete="off">
+        <input id="quick-title" type="text" placeholder="Neue Aufgabe …" aria-label="Neue Aufgabe" required>
+        <button type="submit" aria-label="Hinzufügen">+</button>
+      </form>
+      <div class="filters">
+        <div id="category-chips" class="chips"></div>
+        <div class="filter-row">
+          <select id="sort-select" aria-label="Sortierung">
+            <option value="due">Nach Fälligkeit</option>
+            <option value="priority">Nach Priorität</option>
+            <option value="created">Neueste zuerst</option>
+          </select>
+          <label class="toggle"><input type="checkbox" id="show-done"> Erledigte zeigen</label>
+        </div>
+      </div>
+      <ul id="task-list" class="list"></ul>
+      <p id="task-empty" class="empty" hidden>Keine offenen Aufgaben. 🎉</p>
+    </section>
+
+    <!-- Verlauf -->
+    <section id="view-history" class="view">
+      <div id="history-list"></div>
+      <p id="history-empty" class="empty" hidden>Noch nichts erledigt.</p>
+    </section>
+
+    <!-- Notizbuch -->
+    <section id="view-notes" class="view">
+      <button id="new-note" class="primary wide" type="button">+ Neue Notiz</button>
+      <ul id="note-list" class="list"></ul>
+      <p id="note-empty" class="empty" hidden>Noch keine Notizen.</p>
+    </section>
+
+    <!-- Einstellungen -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <h2>Synchronisierung über GitHub</h2>
+        <p class="hint">Deine Daten werden als <code>data.json</code> in einem <strong>privaten</strong> GitHub-Repository gespeichert. Gib dafür auf jedem Gerät einmal die Angaben unten ein. Der Schlüssel bleibt nur auf diesem Gerät gespeichert.</p>
+        <form id="sync-form" autocomplete="off">
+          <label>GitHub-Benutzername
+            <input id="gh-owner" type="text" placeholder="z. B. maxmuster" autocapitalize="off" spellcheck="false">
+          </label>
+          <label>Daten-Repository
+            <input id="gh-repo" type="text" placeholder="todo-daten" autocapitalize="off" spellcheck="false">
+          </label>
+          <label>Zugangsschlüssel (Fine-grained Token)
+            <input id="gh-token" type="password" placeholder="github_pat_…" autocapitalize="off" spellcheck="false">
+          </label>
+          <div class="row">
+            <button type="submit" class="primary">Speichern &amp; synchronisieren</button>
+            <button type="button" id="sync-disconnect" class="ghost">Trennen</button>
+          </div>
+        </form>
+        <p id="sync-status" class="hint"></p>
+      </div>
+
+      <div class="card">
+        <h2>Kategorien</h2>
+        <p class="hint">Vorschläge beim Anlegen von Aufgaben. Neue Kategorien entstehen auch automatisch.</p>
+        <form id="cat-form" class="quick-add small" autocomplete="off">
+          <input id="cat-input" type="text" placeholder="Neue Kategorie" required>
+          <button type="submit">+</button>
+        </form>
+        <div id="cat-manage" class="chips"></div>
+      </div>
+
+      <div class="card">
+        <h2>Sicherung</h2>
+        <div class="row">
+          <button type="button" id="export-btn" class="ghost">Exportieren (JSON)</button>
+          <label class="ghost button-like">Importieren<input type="file" id="import-file" accept="application/json" hidden></label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button data-view="tasks" class="active" type="button"><span>☑</span>Aufgaben</button>
+    <button data-view="history" type="button"><span>⟲</span>Verlauf</button>
+    <button data-view="notes" type="button"><span>✎</span>Notizen</button>
+    <button data-view="settings" type="button"><span>⚙</span>Einstellungen</button>
+  </nav>
+
+  <!-- Aufgabe bearbeiten -->
+  <dialog id="task-dialog">
+    <form id="task-form" method="dialog" autocomplete="off">
+      <h2>Aufgabe</h2>
+      <label>Titel <input id="t-title" type="text" required></label>
+      <div class="row two">
+        <label>Fällig am <input id="t-due" type="date"></label>
+        <label>Priorität
+          <select id="t-priority">
+            <option value="hoch">Hoch</option>
+            <option value="mittel">Mittel</option>
+            <option value="niedrig">Niedrig</option>
+          </select>
+        </label>
+      </div>
+      <label>Kategorie <input id="t-category" type="text" list="cat-datalist" placeholder="z. B. Privat"></label>
+      <datalist id="cat-datalist"></datalist>
+      <label>Notizen / Dokumentation <textarea id="t-notes" rows="7" placeholder="Details, Fortschritt, Links …"></textarea></label>
+      <p id="t-meta" class="hint"></p>
+      <div class="row">
+        <button type="button" id="t-delete" class="danger">Löschen</button>
+        <span class="spacer"></span>
+        <button type="button" id="t-cancel" class="ghost">Abbrechen</button>
+        <button type="submit" class="primary">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Notiz bearbeiten -->
+  <dialog id="note-dialog">
+    <form id="note-form" method="dialog" autocomplete="off">
+      <h2>Notiz</h2>
+      <label>Titel <input id="n-title" type="text" required></label>
+      <label>Inhalt <textarea id="n-body" rows="12"></textarea></label>
+      <p id="n-meta" class="hint"></p>
+      <div class="row">
+        <button type="button" id="n-delete" class="danger">Löschen</button>
+        <span class="spacer"></span>
+        <button type="button" id="n-cancel" class="ghost">Abbrechen</button>
+        <button type="submit" class="primary">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
