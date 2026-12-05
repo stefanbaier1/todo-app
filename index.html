@@ -63,6 +63,7 @@
         <h2 id="cal-title"></h2>
         <button type="button" id="cal-next" class="ghost" aria-label="Nächster Monat">›</button>
         <span class="spacer"></span>
+        <button type="button" id="cal-gsync" class="ghost" title="Google-Termine neu laden" hidden>↻ Google</button>
         <button type="button" id="cal-today" class="ghost">Heute</button>
         <button type="button" id="cal-new" class="primary">+ Termin</button>
       </div>
@@ -73,6 +74,7 @@
           <div class="cal-legend">
             <span><i class="dot ev-termin"></i>Termin</span>
             <span><i class="dot ev-geburtstag"></i>Geburtstag</span>
+            <span id="legend-google" hidden><i class="dot ev-google"></i>Google Kalender</span>
             <span><i class="dot ev-task"></i>Aufgabe fällig</span>
           </div>
         </div>
@@ -139,6 +141,21 @@
           </div>
         </form>
         <p id="sync-status" class="hint"></p>
+      </div>
+
+      <div class="card">
+        <h2>Google Kalender</h2>
+        <p class="hint">Zeigt deine Google-Termine im Kalender und auf der Startseite an (nur lesen). Dafür brauchst du einmalig eine <strong>Client-ID</strong> aus der Google Cloud Console. Als „Autorisierte JavaScript-Quelle“ gibst du dort diese Adresse an: <code id="gcal-origin"></code></p>
+        <form id="gcal-form" autocomplete="off">
+          <label>Google Client-ID
+            <input id="gcal-client" type="text" placeholder="…apps.googleusercontent.com" autocapitalize="off" spellcheck="false">
+          </label>
+          <div class="row">
+            <button type="submit" id="gcal-connect" class="primary">Mit Google verbinden</button>
+            <button type="button" id="gcal-disconnect" class="ghost">Trennen</button>
+          </div>
+        </form>
+        <p id="gcal-status" class="hint"></p>
       </div>
 
       <div class="card">
@@ -255,5 +272,6 @@
 
   <script src="app.js"></script>
   <script src="calendar.js"></script>
+  <script src="google.js"></script>
 </body>
 </html>

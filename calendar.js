@@ -31,8 +31,8 @@ function occursOn(ev, day) {
 }
 
 function eventsOn(day) {
-  return live(data.events || [])
-    .filter((ev) => occursOn(ev, day))
+  const google = typeof googleEventsOn === 'function' ? googleEventsOn(day) : [];
+  return [...live(data.events || []).filter((ev) => occursOn(ev, day)), ...google]
     .sort((x, y) => (x.allDay ? '' : x.start || '').localeCompare(y.allDay ? '' : y.start || ''));
 }
 function tasksDueOn(day) { return live(data.tasks).filter((t) => t.due === day && !t.done); }
@@ -47,15 +47,20 @@ function eventLabel(ev, day) {
 }
 function eventTime(ev) {
   if (ev.allDay || ev.type === 'geburtstag') return 'Ganztägig';
+  if (ev.type === 'google' && !ev.start) return 'Ganztägig';
   return ev.end ? `${ev.start}–${ev.end}` : ev.start || 'Ganztägig';
 }
 
 function eventItem(ev, day) {
-  return el('li', { class: `item ev-item ev-${ev.type}`, onclick: () => openEvent(ev.id, day) },
+  const open = ev.type === 'google'
+    ? () => ev.link && window.open(ev.link, '_blank', 'noopener')
+    : () => openEvent(ev.id, day);
+  return el('li', { class: `item ev-item ev-${ev.type}`, onclick: open, title: ev.type === 'google' ? 'In Google Kalender öffnen' : null },
     el('div', { class: 'ev-time' }, eventTime(ev)),
     el('div', { class: 'body' },
       el('div', { class: 'title' }, eventLabel(ev, day)),
       el('div', { class: 'meta' },
+        ev.type === 'google' ? el('span', { class: 'tag tag-google' }, `Google${ev.calendar ? ' · ' + ev.calendar : ''}`) : null,
         ev.location ? el('span', {}, `📍 ${ev.location}`) : null,
         ev.repeat && ev.repeat !== 'none' ? el('span', {}, `↻ ${REPEAT_LABEL[ev.repeat]}`) : null,
       ),
@@ -122,9 +127,13 @@ $('#cal-day-add').addEventListener('click', () => openEvent(null, cal.selected))
 function renderHomeEvents() {
   const today = todayStr();
   const out = [];
+  const seen = new Set(); // mehrtägige Termine nur einmal zeigen
   for (let i = 0; i < 14 && out.length < 5; i++) {
     const day = addDays(today, i);
-    eventsOn(day).forEach((ev) => out.push([ev, day]));
+    eventsOn(day).forEach((ev) => {
+      const key = ev.type === 'google' ? ev.id : `${ev.id}-${day}`;
+      if (!seen.has(key)) { seen.add(key); out.push([ev, day]); }
+    });
   }
   $('#home-events').replaceChildren(...out.slice(0, 5).map(([ev, day]) => {
     const li = eventItem(ev, day);

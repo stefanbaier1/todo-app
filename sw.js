@@ -1,6 +1,6 @@
 // Offline-Unterstützung: App-Dateien zuerst aus dem Netz, sonst aus dem Cache.
-const CACHE = 'todo-app-v5';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'calendar.js', 'manifest.webmanifest', 'icon.svg'];
+const CACHE = 'todo-app-v6';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'calendar.js', 'google.js', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

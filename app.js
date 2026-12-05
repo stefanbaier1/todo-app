@@ -20,7 +20,7 @@ const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString
 /* ---------- Daten ---------- */
 
 function emptyData() {
-  return { version: 1, tasks: [], notes: [], events: [], categories: DEFAULT_CATEGORIES.map((name) => ({ id: name, name, updatedAt: '1970-01-01T00:00:00.000Z' })) };
+  return { version: 1, settings: {}, tasks: [], notes: [], events: [], categories: DEFAULT_CATEGORIES.map((name) => ({ id: name, name, updatedAt: '1970-01-01T00:00:00.000Z' })) };
 }
 
 function loadData() {
@@ -403,8 +403,10 @@ function mergeList(a = [], b = []) {
   return [...map.values()];
 }
 function mergeData(a, b) {
+  const sa = a.settings || {}, sb = b.settings || {};
   return {
     version: 1,
+    settings: (sb.updatedAt || '') > (sa.updatedAt || '') ? sb : sa,
     tasks: mergeList(a.tasks, b.tasks),
     notes: mergeList(a.notes, b.notes),
     events: mergeList(a.events, b.events),
