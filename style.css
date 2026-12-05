@@ -330,3 +330,7 @@ dialog h2 { margin: 0 0 12px; font-size: 1.1rem; }
   .chat-fab { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 14px); right: 14px; width: 52px; height: 52px; }
   .chat-panel { right: 8px; left: 8px; width: auto; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 76px); height: calc(100vh - var(--tabbar-h) - 140px); }
 }
+.msg-setup { align-self: stretch; max-width: none; background: var(--accent-soft); border: 1px solid var(--line); white-space: normal; }
+.msg-setup ol { margin: 8px 0 10px; padding-left: 20px; }
+.msg-setup .row a { text-decoration: none; font-size: .88rem; padding: 7px 12px; }
+.msg-setup .row button { font-size: .88rem; padding: 7px 12px; }

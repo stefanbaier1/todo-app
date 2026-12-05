@@ -203,7 +203,7 @@ async function callClaude() {
 async function sendChat(text) {
   if (chat.busy || !text.trim()) return;
   if (!claudeKey()) {
-    addLog('system', 'Bitte zuerst unter Einstellungen → Claude-Assistent deinen API-Schlüssel eintragen.');
+    addLog('setup', 'Auf diesem Gerät ist noch kein Claude-Schlüssel eingetragen.');
     return;
   }
   chat.busy = true;
@@ -260,7 +260,20 @@ function renderChat() {
         ['Was steht diese Woche an?', 'Trag mir morgen um 10 Uhr Zahnarzt ein', 'Was ist gerade am dringendsten?']
           .map((s) => el('button', { type: 'button', onclick: () => sendChat(s) }, s)))));
   } else {
-    box.replaceChildren(...chat.log.map((m) => el('div', { class: `msg msg-${m.who}` }, m.who === 'action' ? `✓ ${m.text}` : m.text)));
+    box.replaceChildren(...chat.log.map((m) => {
+      if (m.who === 'setup') {
+        return el('div', { class: 'msg msg-setup' },
+          el('strong', {}, m.text),
+          el('ol', {},
+            el('li', {}, 'Auf platform.claude.com ein Konto anlegen und Guthaben aufladen.'),
+            el('li', {}, 'Unter „API Keys“ einen Schlüssel erstellen (beginnt mit sk-ant-).'),
+            el('li', {}, 'Hier in den Einstellungen eintragen.')),
+          el('div', { class: 'row' },
+            el('a', { class: 'button-like', href: 'https://platform.claude.com', target: '_blank', rel: 'noopener' }, 'Claude Console öffnen'),
+            el('button', { type: 'button', class: 'primary', onclick: () => { toggleChat(false); showView('settings'); document.querySelector('#claude-key').focus(); } }, 'Zu den Einstellungen')));
+      }
+      return el('div', { class: `msg msg-${m.who}` }, m.who === 'action' ? `✓ ${m.text}` : m.text);
+    }));
   }
   if (chat.busy) box.append(el('div', { class: 'msg msg-claude typing' }, el('span'), el('span'), el('span')));
   box.scrollTop = box.scrollHeight;
