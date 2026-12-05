@@ -21,8 +21,38 @@
   </header>
 
   <main>
+    <!-- Startseite -->
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <p id="home-date" class="hero-date"></p>
+        <h2 id="home-greeting" class="hero-greeting"></h2>
+      </div>
+      <div class="stats">
+        <button type="button" class="stat stat-overdue" data-goto="tasks"><strong id="stat-overdue">0</strong><span>Überfällig</span></button>
+        <button type="button" class="stat stat-today" data-goto="tasks"><strong id="stat-today">0</strong><span>Heute fällig</span></button>
+        <button type="button" class="stat" data-goto="tasks"><strong id="stat-open">0</strong><span>Offen</span></button>
+        <button type="button" class="stat stat-done" data-goto="history"><strong id="stat-done">0</strong><span>Heute erledigt</span></button>
+      </div>
+      <form id="home-add" class="quick-add" autocomplete="off">
+        <input id="home-title" type="text" placeholder="Schnell eine Aufgabe notieren …" aria-label="Neue Aufgabe" required>
+        <button type="submit" aria-label="Hinzufügen">+</button>
+      </form>
+      <div class="home-grid">
+        <div class="card">
+          <div class="card-head"><h2>Jetzt wichtig</h2><button type="button" class="link" data-goto="tasks">Alle Aufgaben →</button></div>
+          <ul id="home-focus" class="list"></ul>
+          <p id="home-focus-empty" class="empty small" hidden>Nichts Dringendes – gut gemacht!</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Letzte Notizen</h2><button type="button" class="link" data-goto="notes">Notizbuch →</button></div>
+          <ul id="home-notes" class="list"></ul>
+          <p id="home-notes-empty" class="empty small" hidden>Noch keine Notizen.</p>
+        </div>
+      </div>
+    </section>
+
     <!-- Aufgaben -->
-    <section id="view-tasks" class="view active">
+    <section id="view-tasks" class="view">
       <form id="quick-add" class="quick-add" autocomplete="off">
         <input id="quick-title" type="text" placeholder="Neue Aufgabe …" aria-label="Neue Aufgabe" required>
         <button type="submit" aria-label="Hinzufügen">+</button>
@@ -98,8 +128,10 @@
     </section>
   </main>
 
-  <nav class="tabbar">
-    <button data-view="tasks" class="active" type="button"><span>☑</span>Aufgaben</button>
+  <nav class="tabbar" aria-label="Hauptmenü">
+    <div class="brand"><img src="icon.svg" alt="" width="28" height="28"><span>Meine To-dos</span></div>
+    <button data-view="home" class="active" type="button"><span>⌂</span>Start</button>
+    <button data-view="tasks" type="button"><span>☑</span>Aufgaben</button>
     <button data-view="history" type="button"><span>⟲</span>Verlauf</button>
     <button data-view="notes" type="button"><span>✎</span>Notizen</button>
     <button data-view="settings" type="button"><span>⚙</span>Einstellungen</button>

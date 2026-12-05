@@ -32,7 +32,7 @@ function loadData() {
 }
 
 let data = loadData();
-let ui = Object.assign({ view: 'tasks', category: null, sort: 'due', showDone: false }, JSON.parse(localStorage.getItem(UI_KEY) || '{}'));
+let ui = Object.assign({ view: 'home', category: null, sort: 'due', showDone: false }, JSON.parse(localStorage.getItem(UI_KEY) || '{}'));
 
 function persist({ sync = true } = {}) {
   localStorage.setItem(STORE_KEY, JSON.stringify(data));
@@ -81,7 +81,7 @@ function localDayKey(iso) {
 
 /* ---------- Ansichten ---------- */
 
-const VIEW_TITLES = { tasks: 'Aufgaben', history: 'Verlauf', notes: 'Notizbuch', settings: 'Einstellungen' };
+const VIEW_TITLES = { home: 'Start', tasks: 'Aufgaben', history: 'Verlauf', notes: 'Notizbuch', settings: 'Einstellungen' };
 
 function showView(view) {
   ui.view = view; saveUi();
@@ -104,6 +104,7 @@ function el(tag, props = {}, ...children) {
 
 function render() {
   renderChips();
+  if (ui.view === 'home') renderHome();
   if (ui.view === 'tasks') renderTasks();
   if (ui.view === 'history') renderHistory();
   if (ui.view === 'notes') renderNotes();
@@ -177,6 +178,45 @@ function renderTasks() {
   $('#task-empty').hidden = list.length > 0;
 }
 
+function renderHome() {
+  const d = new Date();
+  const h = d.getHours();
+  $('#home-greeting').textContent = h < 11 ? 'Guten Morgen!' : h < 18 ? 'Hallo!' : 'Guten Abend!';
+  $('#home-date').textContent = d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+  const t = todayStr();
+  const open = live(data.tasks).filter((x) => !x.done);
+  const overdue = open.filter((x) => x.due && x.due < t);
+  const today = open.filter((x) => x.due === t);
+  const doneToday = live(data.tasks).filter((x) => x.done && x.doneAt && localDayKey(x.doneAt) === t);
+  $('#stat-overdue').textContent = overdue.length;
+  $('#stat-today').textContent = today.length;
+  $('#stat-open').textContent = open.length;
+  $('#stat-done').textContent = doneToday.length;
+  document.querySelector('.stat-overdue').classList.toggle('alert', overdue.length > 0);
+
+  // Jetzt wichtig: überfällig, heute fällig, dann hohe Priorität – höchstens 6
+  const focus = [...overdue, ...today, ...open.filter((x) => x.priority === 'hoch')];
+  const seen = new Set();
+  const top = focus.filter((x) => !seen.has(x.id) && seen.add(x.id)).slice(0, 6);
+  $('#home-focus').replaceChildren(...top.map(taskItem));
+  $('#home-focus-empty').hidden = top.length > 0;
+
+  const notes = live(data.notes).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 3);
+  $('#home-notes').replaceChildren(...notes.map(noteItem));
+  $('#home-notes-empty').hidden = notes.length > 0;
+}
+
+function noteItem(n) {
+  const first = (n.body || '').split('\n').find((l) => l.trim()) || '';
+  return el('li', { class: 'item', onclick: () => openNote(n.id) },
+    el('div', { class: 'body' },
+      el('div', { class: 'title' }, n.title),
+      el('div', { class: 'meta' }, el('span', {}, `Geändert ${formatDateTime(n.updatedAt)}`)),
+      first ? el('div', { class: 'preview' }, first) : null,
+    ));
+}
+
 function renderHistory() {
   const done = live(data.tasks).filter((t) => t.done && t.doneAt).sort((a, b) => b.doneAt.localeCompare(a.doneAt));
   const groups = new Map();
@@ -195,15 +235,7 @@ function renderHistory() {
 
 function renderNotes() {
   const notes = live(data.notes).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  $('#note-list').replaceChildren(...notes.map((n) => {
-    const first = (n.body || '').split('\n').find((l) => l.trim()) || '';
-    return el('li', { class: 'item', onclick: () => openNote(n.id) },
-      el('div', { class: 'body' },
-        el('div', { class: 'title' }, n.title),
-        el('div', { class: 'meta' }, el('span', {}, `Geändert ${formatDateTime(n.updatedAt)}`)),
-        first ? el('div', { class: 'preview' }, first) : null,
-      ));
-  }));
+  $('#note-list').replaceChildren(...notes.map(noteItem));
   $('#note-empty').hidden = notes.length > 0;
 }
 
@@ -319,6 +351,14 @@ $('#quick-add').addEventListener('submit', (e) => {
 });
 $('#sort-select').addEventListener('change', (e) => { ui.sort = e.target.value; saveUi(); render(); });
 $('#show-done').addEventListener('change', (e) => { ui.showDone = e.target.checked; saveUi(); render(); });
+$('#home-add').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = $('#home-title').value;
+  if (!v.trim()) return;
+  addTask(v);
+  $('#home-title').value = '';
+});
+document.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => showView(b.dataset.goto)));
 document.querySelectorAll('.tabbar button').forEach((b) => b.addEventListener('click', () => showView(b.dataset.view)));
 
 $('#cat-form').addEventListener('submit', (e) => {
@@ -500,7 +540,7 @@ window.addEventListener('online', () => syncNow());
 
 /* ---------- Start ---------- */
 
-showView(ui.view);
+showView('home'); // die App startet immer auf der Startseite
 syncNow();
 
 const isLocalPreview = ['localhost', '127.0.0.1'].includes(location.hostname);

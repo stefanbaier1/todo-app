@@ -163,3 +163,64 @@ dialog h2 { margin: 0 0 12px; font-size: 1.1rem; }
 }
 .tabbar button span { font-size: 1.25rem; line-height: 1; }
 .tabbar button.active { color: var(--accent); font-weight: 600; }
+
+/* ---------- Seitenleiste links (PC / breite Bildschirme) ---------- */
+.brand { display: none; }
+
+@media (min-width: 900px) {
+  :root { --sidebar-w: 232px; }
+  body { padding-bottom: 0; padding-left: var(--sidebar-w); }
+
+  .tabbar {
+    top: 0; right: auto; bottom: 0; left: 0;
+    width: var(--sidebar-w); height: auto;
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 20px 14px;
+    border-top: 0; border-right: 1px solid var(--line);
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 700; font-size: 1.05rem;
+    padding: 4px 10px 20px;
+  }
+  .brand img { border-radius: 8px; }
+
+  .tabbar button {
+    flex-direction: row; justify-content: flex-start; gap: 12px;
+    padding: 11px 12px; border-radius: 10px;
+    font-size: .95rem; text-align: left;
+  }
+  .tabbar button span { width: 22px; text-align: center; font-size: 1.15rem; }
+  .tabbar button:hover { background: var(--bg); color: var(--text); }
+  .tabbar button.active { background: var(--accent-soft); color: var(--accent); }
+
+  .topbar { padding-left: 32px; padding-right: 32px; }
+  main { padding: 24px 32px; }
+}
+
+/* ---------- Startseite ---------- */
+.hero { margin: 4px 0 18px; }
+.hero-date { margin: 0; color: var(--muted); font-size: .9rem; }
+.hero-greeting { margin: 2px 0 0; font-size: 1.6rem; }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+.stat {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 12px 14px; cursor: pointer; text-align: left;
+}
+.stat strong { font-size: 1.6rem; line-height: 1.1; color: var(--accent); }
+.stat span { font-size: .8rem; color: var(--muted); }
+.stat-today strong { color: var(--mid); }
+.stat-overdue.alert strong { color: var(--danger); }
+.stat-overdue.alert { border-color: var(--danger); }
+.stat-done strong { color: var(--text); }
+@media (max-width: 520px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+.home-grid { display: grid; gap: 16px; }
+@media (min-width: 1100px) { .home-grid { grid-template-columns: 3fr 2fr; } main { max-width: 1000px; } }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.link { background: none; border: 0; color: var(--accent); cursor: pointer; font-size: .88rem; padding: 0; }
+.empty.small { margin: 16px 0; font-size: .9rem; }
+
+.tabbar { grid-template-columns: repeat(5, 1fr); }
