@@ -30,6 +30,17 @@ Persönliche To-do-Liste als Web-App – läuft im Browser auf PC und Handy, auc
 
 Der Token wird nur im Browser des jeweiligen Geräts gespeichert, nie im Code.
 
+## Claude-Assistent (Chat unten rechts)
+
+Der Chat nutzt die Claude-API (Modell Claude Opus 5.5) und kann Fragen zu deinen Aufgaben und Terminen beantworten
+sowie Aufgaben, Termine und Notizen anlegen oder Aufgaben abhaken.
+
+1. Konto in der Claude Console anlegen: <https://platform.claude.com> und Guthaben aufladen.
+2. Unter *API Keys* einen Schlüssel erstellen (beginnt mit `sk-ant-`).
+3. In der App: **Einstellungen → Claude-Assistent** → Schlüssel eintragen.
+
+Die Nutzung kostet pro Nachricht etwa 1–3 Cent. Der Schlüssel wird nur im Browser des jeweiligen Geräts gespeichert.
+
 ## Lokal starten
 
 ```
@@ -43,5 +54,7 @@ Dann <http://localhost:5173> öffnen. Die Seite lädt bei jeder Dateiänderung a
 - `index.html` – Seitenstruktur
 - `style.css` – Aussehen
 - `app.js` – Logik, Speicherung, GitHub-Sync
+- `calendar.js` – Kalender, Termine, Geburtstage
+- `chat.js` – Claude-Chat
 - `sw.js` – Offline-Unterstützung
 - `manifest.webmanifest`, `icon.svg` – App-Installation auf dem Handy
