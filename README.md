@@ -1,4 +1,4 @@
-# Meine To-dos
+﻿# Meine To-dos
 
 Persönliche To-do-Liste als Web-App – läuft im Browser auf PC und Handy, auch offline, und lässt sich auf dem Handy wie eine App installieren.
 
@@ -33,10 +33,10 @@ Der Token wird nur im Browser des jeweiligen Geräts gespeichert, nie im Code.
 ## Lokal starten
 
 ```
-python -m http.server 5173
+python dev-server.py
 ```
 
-Dann <http://localhost:5173> öffnen.
+Dann <http://localhost:5173> öffnen. Die Seite lädt bei jeder Dateiänderung automatisch neu.
 
 ## Dateien
 

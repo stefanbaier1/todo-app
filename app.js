@@ -503,6 +503,12 @@ window.addEventListener('online', () => syncNow());
 showView(ui.view);
 syncNow();
 
+const isLocalPreview = ['localhost', '127.0.0.1'].includes(location.hostname);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (isLocalPreview) {
+    // In der lokalen Vorschau keinen Cache, damit Änderungen sofort sichtbar sind.
+    navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister()));
+  } else {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
 }
