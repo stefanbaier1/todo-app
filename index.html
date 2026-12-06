@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1f5fbf">
+  <meta name="theme-color" content="#090a1a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="To-do">
   <title>Meine To-dos</title>
@@ -28,10 +28,10 @@
         <h2 id="home-greeting" class="hero-greeting"></h2>
       </div>
       <div class="stats">
-        <button type="button" class="stat stat-overdue" data-goto="tasks"><strong id="stat-overdue">0</strong><span>Überfällig</span></button>
-        <button type="button" class="stat stat-today" data-goto="tasks"><strong id="stat-today">0</strong><span>Heute fällig</span></button>
-        <button type="button" class="stat" data-goto="tasks"><strong id="stat-open">0</strong><span>Offen</span></button>
-        <button type="button" class="stat stat-done" data-goto="history"><strong id="stat-done">0</strong><span>Heute erledigt</span></button>
+        <button type="button" class="stat stat-overdue" data-goto="tasks"><span class="stat-ico">⚠</span><span class="stat-txt"><strong id="stat-overdue">0</strong><span>Überfällig</span></span></button>
+        <button type="button" class="stat stat-today" data-goto="tasks"><span class="stat-ico">◷</span><span class="stat-txt"><strong id="stat-today">0</strong><span>Heute fällig</span></span></button>
+        <button type="button" class="stat" data-goto="tasks"><span class="stat-ico">☰</span><span class="stat-txt"><strong id="stat-open">0</strong><span>Offen</span></span></button>
+        <button type="button" class="stat stat-done" data-goto="history"><span class="stat-ico">✓</span><span class="stat-txt"><strong id="stat-done">0</strong><span>Heute erledigt</span></span></button>
       </div>
       <form id="home-add" class="quick-add" autocomplete="off">
         <input id="home-title" type="text" placeholder="Schnell eine Aufgabe notieren …" aria-label="Neue Aufgabe" required>
